@@ -7,7 +7,7 @@ Monorepo da loja **Prata 925** — joias em prata 925 com identidade nordestina.
 | Backend | Java 21, Spring Boot 3, Maven (`backend/`) |
 | Loja (PWA) | React 19, Vite, Tailwind v4 (`frontend/` — :5173) |
 | Admin | React 19, Vite, Tailwind v4 (`admin/` — :5174) |
-| API | OpenAPI em `api/openapi.yaml` |
+| API | OpenAPI em `backend/src/main/resources/api/openapi.yaml` |
 
 ## Quick start
 
@@ -80,7 +80,7 @@ npm run cap:android
 backend/          API Spring Boot
 frontend/         Loja PWA + Capacitor
 admin/            Dashboard operacional
-api/              Contrato OpenAPI
+backend/src/main/resources/api/   Contrato OpenAPI (fonte da verdade)
 docs/             Roadmap, ADRs, runbooks
 infra/k6/         Testes de carga
 .github/          CI + Dependabot
