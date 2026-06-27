@@ -1,0 +1,32 @@
+spring:
+  docker:
+    compose:
+      enabled: false
+  autoconfigure:
+    exclude:
+      - org.springframework.boot.autoconfigure.data.redis.RedisAutoConfiguration
+      - org.springframework.boot.autoconfigure.amqp.RabbitAutoConfiguration
+  flyway:
+    enabled: false
+  datasource:
+    url: jdbc:h2:mem:prata925;MODE=PostgreSQL;DB_CLOSE_DELAY=-1
+    username: sa
+    password:
+    driver-class-name: org.h2.Driver
+  sql:
+    init:
+      mode: always
+      schema-locations: classpath:schema-test.sql
+  mail:
+    host: localhost
+    port: 1025
+
+app:
+  security:
+    enabled: true
+    jwt:
+      secret: prata925-dev-secret-change-in-production-32chars
+  silverbene:
+    mock-enabled: true
+  mercadopago:
+    mock-enabled: true

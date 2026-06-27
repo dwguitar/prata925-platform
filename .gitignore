@@ -1,0 +1,28 @@
+# Build
+backend/target/
+frontend/dist/
+frontend/dev-dist/
+admin/dist/
+node_modules/
+*.class
+
+# IDE
+.idea/
+.vscode/
+*.iml
+
+# Local data
+data/
+.env
+*.local.env
+
+# Capacitor
+frontend/android/
+frontend/ios/
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Logs
+*.log

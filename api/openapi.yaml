@@ -1,0 +1,941 @@
+openapi: 3.0.3
+info:
+  title: Prata 925 E-Commerce API
+  description: API contract-first — loja de joias em prata 925 (Nordeste)
+  version: 1.0.0
+
+servers:
+  - url: http://localhost:8080
+    description: Local
+
+tags:
+  - name: auth
+  - name: catalog
+  - name: cart
+  - name: checkout
+  - name: orders
+  - name: search
+  - name: admin
+  - name: webhooks
+
+paths:
+  /api/v1/auth/register:
+    post:
+      tags: [auth]
+      operationId: register
+      security: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/RegisterRequest'
+      responses:
+        '201':
+          description: Created
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/MessageResponse'
+
+  /api/v1/auth/login:
+    post:
+      tags: [auth]
+      operationId: login
+      security: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/LoginRequest'
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AuthSessionResponse'
+
+  /api/v1/auth/logout:
+    post:
+      tags: [auth]
+      operationId: logout
+      responses:
+        '204':
+          description: No Content
+
+  /api/v1/auth/me:
+    get:
+      tags: [auth]
+      operationId: getCurrentUser
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CustomerProfile'
+
+  /api/v1/catalog/collections:
+    get:
+      tags: [catalog]
+      operationId: listCollections
+      security: []
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/CollectionSummary'
+
+  /api/v1/catalog/collections/{slug}/products:
+    get:
+      tags: [catalog]
+      operationId: listProductsByCollection
+      security: []
+      parameters:
+        - name: slug
+          in: path
+          required: true
+          schema:
+            type: string
+        - name: minPrice
+          in: query
+          schema:
+            type: number
+        - name: maxPrice
+          in: query
+          schema:
+            type: number
+        - name: availableOnly
+          in: query
+          schema:
+            type: boolean
+            default: true
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/ProductSummary'
+
+  /api/v1/catalog/products/{slug}:
+    get:
+      tags: [catalog]
+      operationId: getProduct
+      security: []
+      parameters:
+        - name: slug
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ProductDetail'
+        '404':
+          $ref: '#/components/responses/NotFound'
+
+  /api/v1/catalog/products/{slug}/recommendations:
+    get:
+      tags: [catalog]
+      operationId: getProductRecommendations
+      security: []
+      parameters:
+        - name: slug
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/ProductSummary'
+
+  /api/v1/search:
+    get:
+      tags: [search]
+      operationId: searchProducts
+      security: []
+      parameters:
+        - name: q
+          in: query
+          required: true
+          schema:
+            type: string
+        - name: limit
+          in: query
+          schema:
+            type: integer
+            default: 20
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/ProductSummary'
+
+  /api/v1/cart:
+    get:
+      tags: [cart]
+      operationId: getCart
+      security: []
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CartView'
+
+  /api/v1/cart/items:
+    post:
+      tags: [cart]
+      operationId: addCartItem
+      security: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/AddCartItemRequest'
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CartView'
+
+  /api/v1/cart/items/{itemId}:
+    patch:
+      tags: [cart]
+      operationId: updateCartItem
+      security: []
+      parameters:
+        - name: itemId
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/UpdateCartItemRequest'
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CartView'
+    delete:
+      tags: [cart]
+      operationId: removeCartItem
+      security: []
+      parameters:
+        - name: itemId
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CartView'
+
+  /api/v1/checkout/shipping-quote:
+    post:
+      tags: [checkout]
+      operationId: quoteShipping
+      security: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ShippingQuoteRequest'
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ShippingQuoteResponse'
+
+  /api/v1/checkout/orders:
+    post:
+      tags: [checkout]
+      operationId: createOrder
+      parameters:
+        - name: Idempotency-Key
+          in: header
+          schema:
+            type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CreateOrderRequest'
+      responses:
+        '201':
+          description: Created
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/OrderDetail'
+
+  /api/v1/checkout/orders/{orderId}/payment:
+    post:
+      tags: [checkout]
+      operationId: initiatePayment
+      parameters:
+        - name: orderId
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PaymentInitRequest'
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PaymentInitResponse'
+
+  /api/v1/checkout/orders/{orderId}/payment/status:
+    get:
+      tags: [checkout]
+      operationId: getPaymentStatus
+      parameters:
+        - name: orderId
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PaymentStatusResponse'
+
+  /api/v1/orders:
+    get:
+      tags: [orders]
+      operationId: listMyOrders
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/OrderSummary'
+
+  /api/v1/orders/{orderId}:
+    get:
+      tags: [orders]
+      operationId: getOrder
+      parameters:
+        - name: orderId
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/OrderDetail'
+
+  /api/v1/customers/addresses:
+    get:
+      tags: [auth]
+      operationId: listAddresses
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Address'
+    post:
+      tags: [auth]
+      operationId: createAddress
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/AddressRequest'
+      responses:
+        '201':
+          description: Created
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Address'
+
+  /api/v1/webhooks/mercadopago:
+    post:
+      tags: [webhooks]
+      operationId: mercadoPagoWebhook
+      security: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: true
+      responses:
+        '200':
+          description: OK
+
+  /api/v1/admin/catalog/sync:
+    post:
+      tags: [admin]
+      operationId: triggerCatalogSync
+      responses:
+        '202':
+          description: Accepted
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SyncStatusResponse'
+
+  /api/v1/admin/catalog/sync/status:
+    get:
+      tags: [admin]
+      operationId: getCatalogSyncStatus
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SyncStatusResponse'
+
+  /api/v1/admin/ops/overview:
+    get:
+      tags: [admin]
+      operationId: getOpsOverview
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/OpsOverview'
+
+  /api/v1/admin/orders:
+    get:
+      tags: [admin]
+      operationId: listAdminOrders
+      parameters:
+        - name: status
+          in: query
+          schema:
+            type: string
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/OrderSummary'
+
+  /api/v1/admin/orders/{orderId}/reprocess-webhook:
+    post:
+      tags: [admin]
+      operationId: reprocessOrderWebhook
+      parameters:
+        - name: orderId
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        '202':
+          description: Accepted
+
+components:
+  responses:
+    NotFound:
+      description: Not found
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/ErrorResponse'
+
+  schemas:
+    ErrorResponse:
+      type: object
+      properties:
+        code:
+          type: string
+        message:
+          type: string
+        timestamp:
+          type: string
+          format: date-time
+
+    MessageResponse:
+      type: object
+      properties:
+        message:
+          type: string
+
+    RegisterRequest:
+      type: object
+      required: [email, password, displayName]
+      properties:
+        email:
+          type: string
+          format: email
+        password:
+          type: string
+          minLength: 8
+        displayName:
+          type: string
+
+    LoginRequest:
+      type: object
+      required: [email, password]
+      properties:
+        email:
+          type: string
+          format: email
+        password:
+          type: string
+
+    AuthSessionResponse:
+      type: object
+      properties:
+        customerId:
+          type: string
+          format: uuid
+        email:
+          type: string
+        displayName:
+          type: string
+        role:
+          type: string
+
+    CustomerProfile:
+      type: object
+      properties:
+        customerId:
+          type: string
+          format: uuid
+        email:
+          type: string
+        displayName:
+          type: string
+        role:
+          type: string
+
+    CollectionSummary:
+      type: object
+      properties:
+        slug:
+          type: string
+        name:
+          type: string
+        description:
+          type: string
+        imageUrl:
+          type: string
+
+    ProductSummary:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        slug:
+          type: string
+        name:
+          type: string
+        priceCents:
+          type: integer
+          format: int64
+        imageUrl:
+          type: string
+        inStock:
+          type: boolean
+        collectionSlug:
+          type: string
+
+    ProductDetail:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        slug:
+          type: string
+        name:
+          type: string
+        description:
+          type: string
+        priceCents:
+          type: integer
+          format: int64
+        certification925:
+          type: boolean
+        inStock:
+          type: integer
+        images:
+          type: array
+          items:
+            type: string
+        collectionSlug:
+          type: string
+        variants:
+          type: array
+          items:
+            $ref: '#/components/schemas/ProductVariant'
+
+    ProductVariant:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        sku:
+          type: string
+        label:
+          type: string
+        priceCents:
+          type: integer
+          format: int64
+        stock:
+          type: integer
+
+    CartView:
+      type: object
+      properties:
+        cartId:
+          type: string
+          format: uuid
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/CartItemView'
+        subtotalCents:
+          type: integer
+          format: int64
+
+    CartItemView:
+      type: object
+      properties:
+        itemId:
+          type: string
+          format: uuid
+        productId:
+          type: string
+          format: uuid
+        productName:
+          type: string
+        variantId:
+          type: string
+          format: uuid
+        quantity:
+          type: integer
+        unitPriceCents:
+          type: integer
+          format: int64
+        imageUrl:
+          type: string
+
+    AddCartItemRequest:
+      type: object
+      required: [productId, quantity]
+      properties:
+        productId:
+          type: string
+          format: uuid
+        variantId:
+          type: string
+          format: uuid
+        quantity:
+          type: integer
+          minimum: 1
+
+    UpdateCartItemRequest:
+      type: object
+      required: [quantity]
+      properties:
+        quantity:
+          type: integer
+          minimum: 0
+
+    Address:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        label:
+          type: string
+        street:
+          type: string
+        number:
+          type: string
+        complement:
+          type: string
+        neighborhood:
+          type: string
+        city:
+          type: string
+        state:
+          type: string
+        zipCode:
+          type: string
+
+    AddressRequest:
+      type: object
+      required: [street, number, neighborhood, city, state, zipCode]
+      properties:
+        label:
+          type: string
+        street:
+          type: string
+        number:
+          type: string
+        complement:
+          type: string
+        neighborhood:
+          type: string
+        city:
+          type: string
+        state:
+          type: string
+        zipCode:
+          type: string
+
+    ShippingQuoteRequest:
+      type: object
+      required: [zipCode]
+      properties:
+        zipCode:
+          type: string
+        cartId:
+          type: string
+          format: uuid
+
+    ShippingQuoteResponse:
+      type: object
+      properties:
+        options:
+          type: array
+          items:
+            $ref: '#/components/schemas/ShippingOption'
+
+    ShippingOption:
+      type: object
+      properties:
+        code:
+          type: string
+        label:
+          type: string
+        priceCents:
+          type: integer
+          format: int64
+        estimatedDays:
+          type: integer
+
+    CreateOrderRequest:
+      type: object
+      required: [cartId, addressId, shippingCode]
+      properties:
+        cartId:
+          type: string
+          format: uuid
+        addressId:
+          type: string
+          format: uuid
+        shippingCode:
+          type: string
+
+    PaymentInitRequest:
+      type: object
+      required: [method]
+      properties:
+        method:
+          type: string
+          enum: [PIX, CARD]
+        cardToken:
+          type: string
+
+    PaymentInitResponse:
+      type: object
+      properties:
+        paymentId:
+          type: string
+          format: uuid
+        method:
+          type: string
+        pixQrCode:
+          type: string
+        pixCopyPaste:
+          type: string
+        status:
+          type: string
+
+    PaymentStatusResponse:
+      type: object
+      properties:
+        orderId:
+          type: string
+          format: uuid
+        status:
+          type: string
+        paidAt:
+          type: string
+          format: date-time
+
+    OrderSummary:
+      type: object
+      properties:
+        orderId:
+          type: string
+          format: uuid
+        status:
+          type: string
+        totalCents:
+          type: integer
+          format: int64
+        createdAt:
+          type: string
+          format: date-time
+
+    OrderDetail:
+      type: object
+      properties:
+        orderId:
+          type: string
+          format: uuid
+        status:
+          type: string
+        subtotalCents:
+          type: integer
+          format: int64
+        shippingCents:
+          type: integer
+          format: int64
+        totalCents:
+          type: integer
+          format: int64
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/CartItemView'
+        timeline:
+          type: array
+          items:
+            $ref: '#/components/schemas/OrderTimelineEntry'
+        trackingCode:
+          type: string
+
+    OrderTimelineEntry:
+      type: object
+      properties:
+        status:
+          type: string
+        message:
+          type: string
+        occurredAt:
+          type: string
+          format: date-time
+
+    SyncStatusResponse:
+      type: object
+      properties:
+        status:
+          type: string
+        lastSyncAt:
+          type: string
+          format: date-time
+        productsSynced:
+          type: integer
+        message:
+          type: string
+
+    OpsOverview:
+      type: object
+      properties:
+        systemStatus:
+          type: string
+          enum: [OPERATIONAL, ATTENTION, CRITICAL]
+        ordersToday:
+          type: integer
+        ordersThisMonth:
+          type: integer
+        gmvThisMonthCents:
+          type: integer
+          format: int64
+        averageTicketCents:
+          type: integer
+          format: int64
+        breakEvenOrders:
+          type: integer
+        ordersToBreakEven:
+          type: integer
+        conversionRatePercent:
+          type: number
+        http5xxRate:
+          type: number
+        catalogSyncStatus:
+          type: string
+        rabbitQueueDepth:
+          type: integer
+        lowStockProducts:
+          type: integer

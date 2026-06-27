@@ -1,0 +1,45 @@
+@import 'tailwindcss';
+
+@theme {
+  --font-sans: 'Outfit', system-ui, -apple-system, 'Segoe UI', sans-serif;
+
+  --color-pitch-950: #05160c;
+  --color-pitch-900: #0a2115;
+  --color-pitch-800: #0f2a1c;
+  --color-pitch-700: #163d28;
+
+  --color-gold-300: #fde68a;
+  --color-gold-400: #fcd535;
+  --color-gold-500: #eab308;
+  --color-gold-600: #ca9a06;
+
+  --color-zinc-50: #f4f4f5;
+  --color-zinc-100: #e8e8ea;
+  --color-zinc-200: #d4d4d8;
+  --color-zinc-300: #b8b8bf;
+  --color-zinc-400: #94949e;
+  --color-zinc-500: #71717c;
+  --color-zinc-600: #5c5c66;
+}
+
+html {
+  -webkit-tap-highlight-color: transparent;
+  --app-header-offset: calc(env(safe-area-inset-top) + 4.5rem);
+  --app-mobile-nav-height: calc(4.25rem + env(safe-area-inset-bottom));
+}
+
+body {
+  margin: 0;
+  min-height: 100dvh;
+  font-family: var(--font-sans);
+  background: var(--color-pitch-950);
+  color: var(--color-zinc-100);
+}
+
+#root {
+  min-height: 100dvh;
+}
+
+input, select, textarea, button {
+  font-family: inherit;
+}

@@ -1,0 +1,30 @@
+@import 'tailwindcss';
+
+@theme {
+  --font-sans: 'Outfit', system-ui, -apple-system, 'Segoe UI', sans-serif;
+
+  --color-pitch-950: #05160c;
+  --color-pitch-900: #0a2115;
+  --color-pitch-800: #0f2a1c;
+  --color-pitch-700: #163d28;
+
+  --color-gold-400: #fcd535;
+  --color-gold-500: #eab308;
+
+  --color-zinc-100: #e8e8ea;
+  --color-zinc-300: #b8b8bf;
+  --color-zinc-400: #94949e;
+  --color-zinc-500: #71717c;
+}
+
+body {
+  margin: 0;
+  min-height: 100dvh;
+  font-family: var(--font-sans);
+  background: var(--color-pitch-950);
+  color: var(--color-zinc-100);
+}
+
+#root {
+  min-height: 100dvh;
+}

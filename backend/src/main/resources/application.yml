@@ -1,0 +1,120 @@
+server:
+  port: 8080
+
+spring:
+  application:
+    name: prata925-platform
+  docker:
+    compose:
+      enabled: true
+      file: ../infra/docker-compose.yml
+      lifecycle-management: start_only
+  datasource:
+    url: jdbc:postgresql://${DB_HOST:localhost}:${DB_PORT:5433}/${DB_NAME:prata925}
+    username: ${DB_USER:prata925}
+    password: ${DB_PASSWORD:prata925}
+  flyway:
+    enabled: true
+  data:
+    redis:
+      host: ${REDIS_HOST:localhost}
+      port: ${REDIS_PORT:6379}
+  rabbitmq:
+    host: ${RABBIT_HOST:localhost}
+    port: ${RABBIT_PORT:5672}
+    username: ${RABBIT_USER:prata925}
+    password: ${RABBIT_PASSWORD:prata925}
+  mail:
+    host: ${MAIL_HOST:localhost}
+    port: ${MAIL_PORT:1025}
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info,prometheus,metrics
+  endpoint:
+    health:
+      show-details: when_authorized
+  metrics:
+    tags:
+      application: ${spring.application.name}
+  prometheus:
+    metrics:
+      export:
+        enabled: true
+
+springdoc:
+  api-docs:
+    enabled: true
+  swagger-ui:
+    enabled: true
+
+app:
+  cors:
+    allowed-origins: ${CORS_ALLOWED_ORIGINS:http://localhost:5173,http://localhost:5174,http://127.0.0.1:5173}
+  security:
+    enabled: true
+    jwt:
+      secret: ${JWT_SECRET:prata925-dev-secret-change-in-production-32chars}
+    cookie:
+      access-name: pr_access
+      refresh-name: pr_refresh
+      secure: false
+      same-site: Lax
+      access-expiration-minutes: 30
+      refresh-expiration-days: 14
+  catalog:
+    sync-cron: "0 0 */6 * * *"
+  shipping:
+    rmr-zip-prefixes: "50,51,52,53,54"
+  ops:
+    break-even-orders: 29
+    fixed-cost-cents: 200000
+  silverbene:
+    base-url: ${SILVERBENE_BASE_URL:https://api.silverbene.com}
+    api-key: ${SILVERBENE_API_KEY:}
+    mock-enabled: ${SILVERBENE_MOCK:true}
+  mercadopago:
+    access-token: ${MP_ACCESS_TOKEN:}
+    webhook-secret: ${MP_WEBHOOK_SECRET:}
+    mock-enabled: ${MP_MOCK:true}
+  storage:
+    endpoint: ${S3_ENDPOINT:http://localhost:9000}
+    bucket: ${S3_BUCKET:prata925}
+    access-key: ${S3_ACCESS_KEY:prata925}
+    secret-key: ${S3_SECRET_KEY:prata925secret}
+    public-url-prefix: ${S3_PUBLIC_URL:http://localhost:9000/prata925}
+  mail:
+    from: ${MAIL_FROM:no-reply@prata925.local}
+    delivery: ${MAIL_DELIVERY:log}
+
+resilience4j:
+  retry:
+    instances:
+      silverbene:
+        max-attempts: 3
+        wait-duration: 500ms
+      mercadopago:
+        max-attempts: 3
+        wait-duration: 1s
+  circuitbreaker:
+    instances:
+      silverbene:
+        sliding-window-size: 10
+        failure-rate-threshold: 50
+        wait-duration-in-open-state: 30s
+      mercadopago:
+        sliding-window-size: 10
+        failure-rate-threshold: 50
+        wait-duration-in-open-state: 30s
+  timelimiter:
+    instances:
+      silverbene:
+        timeout-duration: 10s
+      mercadopago:
+        timeout-duration: 15s
+
+logging:
+  pattern:
+    console: "%d{ISO8601} [%thread] %-5level [%X{correlationId}] %logger{36} - %msg%n"
