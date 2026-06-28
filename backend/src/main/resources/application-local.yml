@@ -1,0 +1,8 @@
+# Perfil local — infra via Docker Compose (dev nativo)
+spring:
+  docker:
+    compose:
+      enabled: true
+      # Repo root (IDE): infra/docker-compose.yml | Maven (backend/): ../infra/docker-compose.yml
+      file: ${SPRING_DOCKER_COMPOSE_FILE:infra/docker-compose.yml}
+      lifecycle-management: start_only

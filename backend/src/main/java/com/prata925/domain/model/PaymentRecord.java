@@ -12,5 +12,8 @@ public record PaymentRecord(
         long amountCents,
         String pixQrCode,
         String pixCopyPaste,
+        String boletoBarcode,
+        String boletoTicketUrl,
+        String boletoDueDate,
         Instant createdAt,
         Instant updatedAt) {}

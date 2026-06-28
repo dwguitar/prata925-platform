@@ -152,6 +152,9 @@ CREATE TABLE IF NOT EXISTS payments (
     amount_cents BIGINT NOT NULL,
     pix_qr_code VARCHAR(1024),
     pix_copy_paste VARCHAR(1024),
+    boleto_barcode VARCHAR(128),
+    boleto_ticket_url VARCHAR(1024),
+    boleto_due_date DATE,
     created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
     updated_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP
 );

@@ -103,12 +103,12 @@ public class CheckoutService {
         if (!order.customerId().equals(customerId)) {
             throw new BadRequestException("Pedido não pertence ao cliente");
         }
-        MercadoPagoPort.PaymentResult result;
-        if (request.getMethod() == PaymentInitRequest.MethodEnum.PIX) {
-            result = mercadoPagoPort.createPixPayment(orderId, order.totalCents(), "Pedido " + orderId);
-        } else {
-            result = mercadoPagoPort.createCardPayment(orderId, order.totalCents(), request.getCardToken());
-        }
+        MercadoPagoPort.PaymentResult result =
+                switch (request.getMethod()) {
+                    case PIX -> mercadoPagoPort.createPixPayment(orderId, order.totalCents(), "Pedido " + orderId);
+                    case CARD -> mercadoPagoPort.createCardPayment(orderId, order.totalCents(), request.getCardToken());
+                    case BOLETO -> mercadoPagoPort.createBoletoPayment(orderId, order.totalCents(), "Pedido " + orderId);
+                };
         PaymentRecord payment = new PaymentRecord(
                 UUID.randomUUID(),
                 orderId,
@@ -118,6 +118,9 @@ public class CheckoutService {
                 order.totalCents(),
                 result.pixQrCode(),
                 result.pixCopyPaste(),
+                result.boletoBarcode(),
+                result.boletoTicketUrl(),
+                result.boletoDueDate(),
                 java.time.Instant.now(),
                 java.time.Instant.now());
         orderRepository.createPayment(payment);
@@ -126,6 +129,10 @@ public class CheckoutService {
         response.setMethod(request.getMethod().getValue());
         response.setPixQrCode(result.pixQrCode());
         response.setPixCopyPaste(result.pixCopyPaste());
+        response.setBoletoBarcode(result.boletoBarcode());
+        response.setBoletoTicketUrl(result.boletoTicketUrl());
+        response.setBoletoDueDate(
+                result.boletoDueDate() != null ? java.time.LocalDate.parse(result.boletoDueDate()) : null);
         response.setStatus(result.status());
         return response;
     }

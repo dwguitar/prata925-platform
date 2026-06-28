@@ -51,7 +51,10 @@ public class MercadoPagoWebClientAdapter implements MercadoPagoPort {
                 String.valueOf(response.get("id")),
                 String.valueOf(response.get("status")),
                 extractNested(response, "point_of_interaction", "transaction_data", "qr_code_base64"),
-                extractNested(response, "point_of_interaction", "transaction_data", "qr_code"));
+                extractNested(response, "point_of_interaction", "transaction_data", "qr_code"),
+                null,
+                null,
+                null);
     }
 
     @Override
@@ -72,7 +75,41 @@ public class MercadoPagoWebClientAdapter implements MercadoPagoPort {
                 String.valueOf(response.get("id")),
                 String.valueOf(response.get("status")),
                 null,
+                null,
+                null,
+                null,
                 null);
+    }
+
+    @Override
+    @Retry(name = "mercadopago")
+    @CircuitBreaker(name = "mercadopago")
+    public PaymentResult createBoletoPayment(UUID orderId, long amountCents, String description) {
+        Map<?, ?> response = webClient
+                .post()
+                .uri("/v1/payments")
+                .bodyValue(Map.of(
+                        "transaction_amount", amountCents / 100.0,
+                        "description", description,
+                        "payment_method_id", "bolbradesco",
+                        "external_reference", orderId.toString()))
+                .retrieve()
+                .bodyToMono(Map.class)
+                .block();
+        if (response == null) {
+            throw new IllegalStateException("Empty Mercado Pago response");
+        }
+        String dueDate = response.get("date_of_expiration") != null
+                ? String.valueOf(response.get("date_of_expiration")).substring(0, 10)
+                : null;
+        return new PaymentResult(
+                String.valueOf(response.get("id")),
+                String.valueOf(response.get("status")),
+                null,
+                null,
+                extractNested(response, "transaction_details", "barcode", "content"),
+                extractNested(response, "transaction_details", "external_resource_url"),
+                dueDate);
     }
 
     @Override
@@ -95,7 +132,7 @@ public class MercadoPagoWebClientAdapter implements MercadoPagoPort {
     @SuppressWarnings("unused")
     private PaymentResult fallbackPix(UUID orderId, long amountCents, String description, Throwable t) {
         log.warn("Mercado Pago PIX fallback for order {}: {}", orderId, t.getMessage());
-        return new PaymentResult("fallback-" + orderId, "pending", null, null);
+        return new PaymentResult("fallback-" + orderId, "pending", null, null, null, null, null);
     }
 
     @SuppressWarnings("unchecked")

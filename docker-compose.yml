@@ -1,0 +1,172 @@
+# Prata 925 — stack completa (API + frontends + infra)
+# Uso: docker compose up -d --build
+#
+# Loja:   http://localhost:8081
+# Admin:  http://localhost:8082
+# API:    http://localhost:8080
+# RabbitMQ UI: http://localhost:15672 (prata925/prata925)
+# MinIO:  http://localhost:9001 (prata925/prata925secret)
+# Grafana: http://localhost:3000 (admin/admin)
+
+services:
+  postgres:
+    image: postgres:16-alpine
+    container_name: prata925-postgres
+    environment:
+      POSTGRES_DB: prata925
+      POSTGRES_USER: prata925
+      POSTGRES_PASSWORD: prata925
+    volumes:
+      - postgres-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U prata925 -d prata925"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+    networks:
+      - prata925
+
+  redis:
+    image: redis:7-alpine
+    container_name: prata925-redis
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+    networks:
+      - prata925
+
+  rabbitmq:
+    image: rabbitmq:3-management-alpine
+    container_name: prata925-rabbitmq
+    environment:
+      RABBITMQ_DEFAULT_USER: prata925
+      RABBITMQ_DEFAULT_PASS: prata925
+    ports:
+      - "15672:15672"
+    healthcheck:
+      test: ["CMD", "rabbitmq-diagnostics", "-q", "ping"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+    networks:
+      - prata925
+
+  minio:
+    image: minio/minio:latest
+    container_name: prata925-minio
+    environment:
+      MINIO_ROOT_USER: prata925
+      MINIO_ROOT_PASSWORD: prata925secret
+    command: server /data --console-address ":9001"
+    volumes:
+      - minio-data:/data
+    ports:
+      - "9000:9000"
+      - "9001:9001"
+    networks:
+      - prata925
+
+  api:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+    container_name: prata925-api
+    environment:
+      SPRING_PROFILES_ACTIVE: docker
+      DB_HOST: postgres
+      DB_PORT: 5432
+      DB_NAME: prata925
+      DB_USER: prata925
+      DB_PASSWORD: prata925
+      REDIS_HOST: redis
+      RABBIT_HOST: rabbitmq
+      RABBIT_USER: prata925
+      RABBIT_PASSWORD: prata925
+      JWT_SECRET: prata925-dev-secret-change-in-production-32chars
+      S3_ENDPOINT: http://minio:9000
+      S3_PUBLIC_URL: http://localhost:9000/prata925
+      CORS_ALLOWED_ORIGINS: http://localhost:8081,http://localhost:8082,http://127.0.0.1:8081,http://127.0.0.1:8082
+      SILVERBENE_MOCK: "true"
+      MP_MOCK: "true"
+    ports:
+      - "8080:8080"
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+      rabbitmq:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD-SHELL", "wget -qO- http://127.0.0.1:8080/actuator/health | grep -q UP"]
+      interval: 15s
+      timeout: 5s
+      start_period: 90s
+      retries: 5
+    networks:
+      - prata925
+
+  frontend:
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile
+    container_name: prata925-frontend
+    ports:
+      - "8081:80"
+    depends_on:
+      api:
+        condition: service_healthy
+    networks:
+      - prata925
+
+  admin:
+    build:
+      context: ./admin
+      dockerfile: Dockerfile
+    container_name: prata925-admin
+    ports:
+      - "8082:80"
+    depends_on:
+      api:
+        condition: service_healthy
+    networks:
+      - prata925
+
+  prometheus:
+    image: prom/prometheus:v2.55.0
+    container_name: prata925-prometheus
+    volumes:
+      - ./infra/prometheus/prometheus-docker.yml:/etc/prometheus/prometheus.yml:ro
+    ports:
+      - "9090:9090"
+    depends_on:
+      api:
+        condition: service_healthy
+    networks:
+      - prata925
+
+  grafana:
+    image: grafana/grafana:11.3.0
+    container_name: prata925-grafana
+    environment:
+      GF_SECURITY_ADMIN_USER: admin
+      GF_SECURITY_ADMIN_PASSWORD: admin
+      GF_USERS_ALLOW_SIGN_UP: "false"
+    volumes:
+      - ./infra/grafana/provisioning:/etc/grafana/provisioning:ro
+    ports:
+      - "3000:3000"
+    depends_on:
+      - prometheus
+    networks:
+      - prata925
+
+volumes:
+  postgres-data:
+  minio-data:
+
+networks:
+  prata925:
+    driver: bridge

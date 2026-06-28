@@ -123,8 +123,8 @@ public class JdbcOrderRepository implements OrderRepositoryPort {
     public PaymentRecord createPayment(PaymentRecord payment) {
         jdbc.update(
                 """
-                INSERT INTO payments (id, order_id, method, external_id, status, amount_cents, pix_qr_code, pix_copy_paste)
-                VALUES (:id, :orderId, :method, :externalId, :status, :amount, :qr, :copyPaste)
+                INSERT INTO payments (id, order_id, method, external_id, status, amount_cents, pix_qr_code, pix_copy_paste, boleto_barcode, boleto_ticket_url, boleto_due_date)
+                VALUES (:id, :orderId, :method, :externalId, :status, :amount, :qr, :copyPaste, :boletoBarcode, :boletoTicketUrl, :boletoDueDate)
                 """,
                 new MapSqlParameterSource()
                         .addValue("id", payment.id())
@@ -134,7 +134,10 @@ public class JdbcOrderRepository implements OrderRepositoryPort {
                         .addValue("status", payment.status())
                         .addValue("amount", payment.amountCents())
                         .addValue("qr", payment.pixQrCode())
-                        .addValue("copyPaste", payment.pixCopyPaste()));
+                        .addValue("copyPaste", payment.pixCopyPaste())
+                        .addValue("boletoBarcode", payment.boletoBarcode())
+                        .addValue("boletoTicketUrl", payment.boletoTicketUrl())
+                        .addValue("boletoDueDate", payment.boletoDueDate()));
         return payment;
     }
 
@@ -252,6 +255,9 @@ public class JdbcOrderRepository implements OrderRepositoryPort {
                 rs.getLong("amount_cents"),
                 rs.getString("pix_qr_code"),
                 rs.getString("pix_copy_paste"),
+                rs.getString("boleto_barcode"),
+                rs.getString("boleto_ticket_url"),
+                rs.getDate("boleto_due_date") != null ? rs.getDate("boleto_due_date").toLocalDate().toString() : null,
                 rs.getTimestamp("created_at").toInstant(),
                 rs.getTimestamp("updated_at").toInstant());
     }

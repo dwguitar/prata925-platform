@@ -1,3 +1,9 @@
+# Infra local — só dependências (dev com `mvn spring-boot:run` + Vite)
+# Uso: docker compose -f infra/docker-compose.yml up -d
+#
+# Stack completa (API + frontends containerizados):
+#   docker compose up -d --build   (na raiz do repo)
+
 services:
   postgres:
     image: postgres:16-alpine

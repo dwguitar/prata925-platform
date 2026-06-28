@@ -811,7 +811,7 @@ components:
       properties:
         method:
           type: string
-          enum: [PIX, CARD]
+          enum: [PIX, CARD, BOLETO]
         cardToken:
           type: string
 
@@ -827,6 +827,13 @@ components:
           type: string
         pixCopyPaste:
           type: string
+        boletoBarcode:
+          type: string
+        boletoTicketUrl:
+          type: string
+        boletoDueDate:
+          type: string
+          format: date
         status:
           type: string
 

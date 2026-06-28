@@ -169,6 +169,12 @@
             <plugin>
                 <groupId>org.springframework.boot</groupId>
                 <artifactId>spring-boot-maven-plugin</artifactId>
+                <configuration>
+                    <jvmArguments>
+                        -Dspring.profiles.active=local
+                        -Dspring.docker.compose.file=${project.basedir}/../infra/docker-compose.yml
+                    </jvmArguments>
+                </configuration>
                 <executions>
                     <execution>
                         <goals>

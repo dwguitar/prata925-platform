@@ -11,7 +11,27 @@ Monorepo da loja **Prata 925** — joias em prata 925 com identidade nordestina.
 
 ## Quick start
 
-### 0. Infra local (PostgreSQL, Redis, RabbitMQ, MinIO, Prometheus, Grafana)
+### Opção A — Stack completa (Docker)
+
+```bash
+docker compose up -d --build
+```
+
+| Serviço | URL |
+|---------|-----|
+| Loja (PWA) | http://localhost:8081 |
+| Admin | http://localhost:8082 |
+| API | http://localhost:8080 |
+| Swagger | http://localhost:8080/swagger-ui.html |
+| RabbitMQ UI | http://localhost:15672 (prata925/prata925) |
+| MinIO | http://localhost:9001 |
+| Grafana | http://localhost:3000 (admin/admin) |
+
+Login admin: `admin@prata925.local` / `admin123`
+
+### Opção B — Dev local (infra em Docker + apps nativas)
+
+#### 0. Infra local (PostgreSQL, Redis, RabbitMQ, MinIO, Prometheus, Grafana)
 
 ```bash
 cd infra
@@ -27,11 +47,20 @@ docker compose up -d
 | Prometheus | http://localhost:9090 |
 | Grafana | http://localhost:3000 (admin/admin) |
 
-### 1. Backend
+#### 1. Backend
 
 ```bash
 cd backend
 mvn spring-boot:run
+```
+
+Perfil `local` (via Maven): sobe infra em `infra/docker-compose.yml` automaticamente.
+
+**IDE / run a partir da raiz do repo:** use perfil `local` e working directory `prata925-platform`, ou defina:
+
+```text
+SPRING_PROFILES_ACTIVE=local
+SPRING_DOCKER_COMPOSE_FILE=infra/docker-compose.yml
 ```
 
 API em `http://localhost:8080`. Cookies: `pr_access` / `pr_refresh` (auth), `pr_cart` (carrinho guest).
@@ -77,12 +106,12 @@ npm run cap:android
 ## Estrutura
 
 ```
-backend/          API Spring Boot
-frontend/         Loja PWA + Capacitor
-admin/            Dashboard operacional
-backend/src/main/resources/api/   Contrato OpenAPI (fonte da verdade)
+backend/          API Spring Boot (+ Dockerfile)
+frontend/         Loja PWA + Capacitor (+ Dockerfile + nginx)
+admin/            Dashboard operacional (+ Dockerfile + nginx)
+docker-compose.yml Stack completa (raiz)
+infra/            Compose só infra + Prometheus/Grafana
 docs/             Roadmap, ADRs, runbooks
-infra/k6/         Testes de carga
 .github/          CI + Dependabot
 ```
 
