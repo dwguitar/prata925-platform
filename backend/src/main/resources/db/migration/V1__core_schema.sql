@@ -167,6 +167,9 @@ CREATE TABLE payments (
     amount_cents BIGINT NOT NULL,
     pix_qr_code TEXT,
     pix_copy_paste TEXT,
+    boleto_barcode TEXT,
+    boleto_ticket_url TEXT,
+    boleto_due_date DATE,
     created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
     updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
 );
@@ -219,9 +222,9 @@ INSERT INTO products (id, supplier_id, supplier_sku, slug, name, description, co
 UPDATE products SET search_vector = to_tsvector('portuguese', name || ' ' || COALESCE(description, ''));
 
 INSERT INTO product_images (id, product_id, url, sort_order) VALUES
-    ('e0000001-0000-4000-8000-000000000001', 'd0000001-0000-4000-8000-000000000001', 'https://placehold.co/600x600/eab308/05160c?text=Colar', 0),
-    ('e0000001-0000-4000-8000-000000000002', 'd0000001-0000-4000-8000-000000000002', 'https://placehold.co/600x600/eab308/05160c?text=Brinco', 0),
-    ('e0000001-0000-4000-8000-000000000003', 'd0000001-0000-4000-8000-000000000003', 'https://placehold.co/600x600/eab308/05160c?text=Escapulario', 0);
+    ('e0000001-0000-4000-8000-000000000001', 'd0000001-0000-4000-8000-000000000001', 'https://placehold.co/600x600/F0EDE8/B8956B?text=Colar', 0),
+    ('e0000001-0000-4000-8000-000000000002', 'd0000001-0000-4000-8000-000000000002', 'https://placehold.co/600x600/F0EDE8/B8956B?text=Brinco', 0),
+    ('e0000001-0000-4000-8000-000000000003', 'd0000001-0000-4000-8000-000000000003', 'https://placehold.co/600x600/F0EDE8/B8956B?text=Escapulario', 0);
 
 INSERT INTO collection_products (collection_id, product_id) VALUES
     ('a0000001-0000-4000-8000-000000000001', 'd0000001-0000-4000-8000-000000000001'),

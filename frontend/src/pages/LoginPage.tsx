@@ -3,6 +3,9 @@ import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { api } from '../api/client';
 import { useAuth } from '../context/AuthContext';
 
+const inputClass =
+  'w-full rounded-lg border border-border bg-surface px-4 py-3 text-sm text-ink placeholder:text-ink-subtle focus:border-champagne focus:outline-none focus:ring-2 focus:ring-champagne/20';
+
 export function LoginPage() {
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
@@ -30,7 +33,7 @@ export function LoginPage() {
 
   return (
     <div className="mx-auto max-w-md px-4 py-12">
-      <h1 className="text-2xl font-bold">Entrar</h1>
+      <h1 className="font-serif text-2xl font-semibold text-ink">Entrar</h1>
       <form onSubmit={(e) => void handleSubmit(e)} className="mt-6 space-y-4">
         <input
           type="email"
@@ -38,7 +41,7 @@ export function LoginPage() {
           value={email}
           onChange={(e) => setEmail(e.target.value)}
           placeholder="E-mail"
-          className="w-full rounded-xl border border-white/10 bg-pitch-900 px-4 py-3 text-sm"
+          className={inputClass}
         />
         <input
           type="password"
@@ -46,19 +49,22 @@ export function LoginPage() {
           value={password}
           onChange={(e) => setPassword(e.target.value)}
           placeholder="Senha"
-          className="w-full rounded-xl border border-white/10 bg-pitch-900 px-4 py-3 text-sm"
+          className={inputClass}
         />
-        {error && <p className="text-sm text-red-400">{error}</p>}
+        {error && <p className="text-sm text-error">{error}</p>}
         <button
           type="submit"
           disabled={loading}
-          className="w-full rounded-full bg-gold-500 py-3 font-semibold text-pitch-950 disabled:opacity-60"
+          className="w-full rounded-lg bg-ink py-3 font-semibold text-surface transition hover:bg-ink/90 disabled:opacity-60"
         >
           {loading ? 'Entrando...' : 'Entrar'}
         </button>
       </form>
-      <p className="mt-4 text-center text-sm text-zinc-400">
-        Não tem conta? <Link to="/cadastro" className="text-gold-400 hover:underline">Cadastre-se</Link>
+      <p className="mt-4 text-center text-sm text-ink-muted">
+        Não tem conta?{' '}
+        <Link to="/cadastro" className="text-champagne transition hover:text-champagne-hover">
+          Cadastre-se
+        </Link>
       </p>
     </div>
   );

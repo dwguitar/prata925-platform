@@ -1,11 +1,32 @@
 import { Link, useLocation } from 'react-router-dom';
+import { IconCart, IconHome, IconOrders, IconSearch, IconShop } from './icons/NavIcons';
 import { useCart } from '../context/CartContext';
 
 const tabs = [
-  { to: '/', label: 'Início', match: (p: string) => p === '/' },
-  { to: '/colecao/nordestina-chic', label: 'Loja', match: (p: string) => p.startsWith('/colecao') || p.startsWith('/produto') },
-  { to: '/busca', label: 'Busca', match: (p: string) => p.startsWith('/busca') },
-  { to: '/pedidos', label: 'Pedidos', match: (p: string) => p.startsWith('/pedidos') },
+  {
+    to: '/',
+    label: 'Início',
+    match: (p: string) => p === '/',
+    icon: IconHome,
+  },
+  {
+    to: '/colecao/nordestina-chic',
+    label: 'Loja',
+    match: (p: string) => p.startsWith('/colecao') || p.startsWith('/produto'),
+    icon: IconShop,
+  },
+  {
+    to: '/busca',
+    label: 'Busca',
+    match: (p: string) => p.startsWith('/busca'),
+    icon: IconSearch,
+  },
+  {
+    to: '/pedidos',
+    label: 'Pedidos',
+    match: (p: string) => p.startsWith('/pedidos'),
+    icon: IconOrders,
+  },
 ];
 
 export function BottomNav() {
@@ -14,21 +35,23 @@ export function BottomNav() {
 
   return (
     <nav
-      className="fixed inset-x-0 bottom-0 z-50 border-t border-white/10 bg-pitch-950/95 backdrop-blur-md pb-[env(safe-area-inset-bottom)] sm:hidden"
+      className="fixed inset-x-0 bottom-0 z-50 border-t border-border bg-surface/95 pb-[env(safe-area-inset-bottom)] backdrop-blur-md sm:hidden"
       aria-label="Navegação principal"
     >
       <div className="grid grid-cols-5">
         {tabs.map((tab) => {
           const active = tab.match(location.pathname);
+          const Icon = tab.icon;
           return (
             <Link
               key={tab.to}
               to={tab.to}
-              className={`flex flex-col items-center gap-0.5 py-2.5 text-[10px] ${
-                active ? 'text-gold-400' : 'text-zinc-500'
+              aria-current={active ? 'page' : undefined}
+              className={`flex flex-col items-center gap-1 py-2.5 text-[10px] font-medium transition ${
+                active ? 'text-champagne' : 'text-ink-subtle'
               }`}
             >
-              <span className="text-lg leading-none">●</span>
+              <Icon className="h-5 w-5" />
               {tab.label}
             </Link>
           );
@@ -36,12 +59,13 @@ export function BottomNav() {
         <button
           type="button"
           onClick={() => setDrawerOpen(true)}
-          className="relative flex flex-col items-center gap-0.5 py-2.5 text-[10px] text-zinc-500"
+          className="relative flex flex-col items-center gap-1 py-2.5 text-[10px] font-medium text-ink-subtle transition hover:text-ink"
+          aria-label={`Carrinho${itemCount > 0 ? `, ${itemCount} itens` : ''}`}
         >
-          <span className="text-lg leading-none">●</span>
+          <IconCart className="h-5 w-5" />
           Carrinho
           {itemCount > 0 && (
-            <span className="absolute right-4 top-1 h-4 min-w-4 rounded-full bg-gold-500 px-1 text-[9px] font-bold text-pitch-950">
+            <span className="absolute right-4 top-1.5 flex h-4 min-w-4 items-center justify-center rounded-full bg-ink px-1 text-[9px] font-bold text-surface">
               {itemCount}
             </span>
           )}
